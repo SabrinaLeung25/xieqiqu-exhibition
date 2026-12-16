@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f1e9" />
+    <title>谐奇趣 · 图像交互</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/script.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="wordmark" href="/" aria-label="谐奇趣首页">
+          <span class="wordmark-seal" aria-hidden="true">谐</span>
+          <span>谐奇趣</span>
+        </a>
+        <p>圆明园 · 西洋楼</p>
+      </header>
+
+      <main class="exhibition">
+        <section class="visual-column" aria-label="谐奇趣历史图像">
+          <div class="image-stage" id="image-stage">
+            <figure class="slide is-active" id="engraving-slide" data-slide="0" aria-hidden="false">
+              <img
+                src="/images/xieqiqu-engraving.webp"
+                alt="谐奇趣南面铜版画，可见中部楼阁、两侧八角亭与海棠形喷水池"
+                width="2400"
+                height="1445"
+                draggable="false"
+                fetchpriority="high"
+              />
+              <button class="hotspot hotspot-red" style="--x: 44.3%; --y: 57.8%; --marker: #a35448" data-note="ionic" aria-label="了解爱奥尼柱式">
+                <span aria-hidden="true"></span>
+              </button>
+              <button class="hotspot hotspot-red" style="--x: 56.1%; --y: 57.8%; --marker: #a35448" data-note="ionic" aria-label="了解爱奥尼柱式">
+                <span aria-hidden="true"></span>
+              </button>
+              <button class="hotspot" style="--x: 15.8%; --y: 80.8%; --marker: #3f7c68" data-note="rocks" aria-label="了解谐奇趣的中式园林奇石">
+                <span aria-hidden="true"></span>
+              </button>
+              <button class="hotspot" style="--x: 50.1%; --y: 75%; --marker: #456f91" data-note="fish" aria-label="了解翻尾石鱼原本的位置">
+                <span aria-hidden="true"></span>
+              </button>
+              <button class="hotspot" style="--x: 77.7%; --y: 63.5%; --marker: #a7637d" data-note="pavilion" aria-label="了解八角亭">
+                <span aria-hidden="true"></span>
+              </button>
+            </figure>
+            <p class="zoom-hint" id="zoom-hint">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4M8.5 6v5M6 8.5h5" /></svg>
+              移动鼠标放大细节
+            </p>
+
+            <figure class="slide" data-slide="1" aria-hidden="true">
+              <img
+                src="/images/xieqiqu-1873.webp"
+                alt="1873年德国人奥尔莫拍摄的谐奇趣，主体建筑仍在"
+                width="1056"
+                height="865"
+                draggable="false"
+                loading="eager"
+              />
+            </figure>
+
+            <figure class="slide" data-slide="2" aria-hidden="true">
+              <img
+                src="/images/xieqiqu-1920s.webp"
+                alt="1920年代的谐奇趣废墟"
+                width="1080"
+                height="601"
+                draggable="false"
+                loading="eager"
+              />
+            </figure>
+
+            <figure class="slide" data-slide="3" aria-hidden="true">
+              <img
+                src="/images/stone-fish-1980s.webp"
+                alt="1980年代，一位北大学生和翻尾石鱼的合影"
+                width="750"
+                height="563"
+                draggable="false"
+                loading="eager"
+              />
+            </figure>
+
+            <aside class="annotation-card" id="annotation-card" role="dialog" aria-label="奇趣之处" tabindex="-1" hidden>
+              <button class="card-close" type="button" aria-label="关闭说明卡片">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>
+              </button>
+              <img id="annotation-image" src="/images/ionic-capital.webp" alt="爱奥尼柱式柱头示意图" width="539" height="401" draggable="false" hidden />
+              <p id="annotation-text"></p>
+            </aside>
+          </div>
+
+          <div class="transport">
+            <div class="slide-position" aria-hidden="true">
+              <span id="current-number">01</span>
+              <span class="position-rule"></span>
+              <span>04</span>
+            </div>
+
+            <button class="crank-button" id="crank-button" type="button" aria-label="长按转动手柄，每约4秒切换一张图片，松开停止">
+              <span class="crank-progress" aria-hidden="true">
+                <span class="crank-wheel" id="crank-wheel">
+                  <span class="crank-arm"></span>
+                  <span class="crank-knob"></span>
+                  <span class="crank-center"></span>
+                </span>
+              </span>
+              <span class="crank-copy">
+                <strong>长按转动手柄</strong>
+                <span>松开即停 · 约 4 秒切换</span>
+              </span>
+            </button>
+
+            <div class="slide-marks" aria-hidden="true">
+              <span class="is-active"></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <p class="sr-only" id="slide-status" aria-live="polite">第 1 张，共 4 张</p>
+        </section>
+
+        <section class="story-column" aria-label="图片介绍">
+          <div class="story-stack">
+            <article class="story is-active" data-story="0" aria-hidden="false">
+              <p class="story-index">图 01</p>
+              <h1>谐奇趣</h1>
+              <p class="story-body">“谐奇趣”是圆明园西洋楼中最早建造的建筑，中部的巴洛克风格楼阁延伸至两侧的八角亭，楼南侧设计了海棠形喷水池，配置了铜羊、铜鸭和翻尾石鱼作为喷泉装置。这座建筑可能是用于演奏中西乐器的场所，也有可能是乾隆帝收藏、赏玩珍奇器具的“奇珍柜”。</p>
+              <p class="story-hint">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+                点击左图上的光标，了解更多“谐奇趣”的“奇趣之处”！
+              </p>
+            </article>
+
+            <article class="story" data-story="1" aria-hidden="true">
+              <p class="story-index">图 02</p>
+              <h2>1873年</h2>
+              <p class="story-body">1873年德国人奥尔莫拍摄的谐奇趣，主体建筑仍在。</p>
+            </article>
+
+            <article class="story" data-story="2" aria-hidden="true">
+              <p class="story-index">图 03</p>
+              <h2>1920年代</h2>
+              <p class="story-body">1920年代的“谐奇趣”，已经变为一片废墟。</p>
+            </article>
+
+            <article class="story" data-story="3" aria-hidden="true">
+              <p class="story-index">图 04</p>
+              <h2>1980年代</h2>
+              <p class="story-body">1980年代，一位北大学生和翻尾石鱼的合影。（图源：罗新）</p>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
