@@ -4,12 +4,14 @@ const marks = [...document.querySelectorAll('.slide-marks span')];
 const currentNumber = document.querySelector('#current-number');
 const slideStatus = document.querySelector('#slide-status');
 const crankButton = document.querySelector('#crank-button');
-const crankWheel = document.querySelector('#crank-wheel');
+const sundialShadow = document.querySelector('#sundial-shadow');
 const stage = document.querySelector('#image-stage');
 const card = document.querySelector('#annotation-card');
 const cardText = document.querySelector('#annotation-text');
 const cardImage = document.querySelector('#annotation-image');
 const closeButton = document.querySelector('.card-close');
+const sundialCard = document.querySelector('#sundial-card');
+const sundialCardClose = document.querySelector('#sundial-card-close');
 const hotspots = [...document.querySelectorAll('.hotspot')];
 const engravingSlide = document.querySelector('#engraving-slide');
 const zoomHint = document.querySelector('#zoom-hint');
@@ -27,10 +29,12 @@ let holding = false;
 let frameId = 0;
 let advanceTimer = 0;
 let startedAt = 0;
+let pressStartedAt = 0;
 let previousFrame = 0;
 let rotation = 0;
 let activeHotspot = null;
-const interval = 4000;
+let suppressClickUntil = 0;
+const interval = 2000;
 const zoomScale = 2.2;
 
 function resetZoom() {
@@ -128,7 +132,7 @@ function animateCrank(now) {
   const progress = Math.min(elapsed / interval, 1);
   rotation += (now - previousFrame) * (360 / interval);
   previousFrame = now;
-  crankWheel.style.transform = `rotate(${rotation}deg)`;
+  sundialShadow.style.transform = `rotate(${rotation}deg)`;
   crankButton.style.setProperty('--progress', `${progress * 360}deg`);
 
   if (elapsed >= interval) {
@@ -138,11 +142,17 @@ function animateCrank(now) {
   frameId = requestAnimationFrame(animateCrank);
 }
 
+function openSundialCard() {
+  closeCard();
+  if (!sundialCard.open) sundialCard.showModal();
+}
+
 function startHolding() {
   if (holding) return;
   closeCard();
   holding = true;
   startedAt = performance.now();
+  pressStartedAt = startedAt;
   previousFrame = startedAt;
   crankButton.classList.add('is-holding');
   crankButton.setAttribute('aria-pressed', 'true');
@@ -155,13 +165,16 @@ function startHolding() {
 }
 
 function stopHolding() {
-  if (!holding) return;
+  if (!holding) return 0;
+  const heldFor = performance.now() - pressStartedAt;
   holding = false;
   cancelAnimationFrame(frameId);
   clearInterval(advanceTimer);
   crankButton.classList.remove('is-holding');
   crankButton.setAttribute('aria-pressed', 'false');
   crankButton.style.setProperty('--progress', '0deg');
+  if (heldFor >= 450) suppressClickUntil = performance.now() + 450;
+  return heldFor;
 }
 
 crankButton.addEventListener('pointerdown', (event) => {
@@ -175,6 +188,10 @@ crankButton.addEventListener('pointerup', stopHolding);
 crankButton.addEventListener('pointercancel', stopHolding);
 crankButton.addEventListener('lostpointercapture', stopHolding);
 crankButton.addEventListener('contextmenu', (event) => event.preventDefault());
+crankButton.addEventListener('click', () => {
+  if (performance.now() < suppressClickUntil) return;
+  openSundialCard();
+});
 
 crankButton.addEventListener('keydown', (event) => {
   if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) {
@@ -186,7 +203,8 @@ crankButton.addEventListener('keydown', (event) => {
 crankButton.addEventListener('keyup', (event) => {
   if (event.key === ' ' || event.key === 'Enter') {
     event.preventDefault();
-    stopHolding();
+    const heldFor = stopHolding();
+    if (heldFor > 0 && heldFor < 450) openSundialCard();
   }
 });
 
@@ -204,6 +222,13 @@ finePointer.addEventListener('change', () => {
 });
 
 closeButton.addEventListener('click', () => closeCard(true));
+sundialCardClose.addEventListener('click', () => sundialCard.close());
+sundialCard.addEventListener('click', (event) => {
+  if (event.target !== sundialCard) return;
+  const bounds = sundialCard.getBoundingClientRect();
+  const outside = event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom;
+  if (outside) sundialCard.close();
+});
 
 document.addEventListener('pointerdown', (event) => {
   if (!card.hidden && !card.contains(event.target) && !event.target.closest('.hotspot')) {
